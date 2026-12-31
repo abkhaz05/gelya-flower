@@ -11,7 +11,7 @@
             background: #000;
             height: 100vh;
             overflow: hidden;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-family: 'Courier New', Consolas, monospace;
             color: #fff;
         }
 
@@ -21,31 +21,32 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            background: radial-gradient(ellipse at center, #1a0a14 0%, #000 70%);
+            background: #0a0a0a;
         }
 
         .bubble {
             background: #1c1c1e;
             border-radius: 18px;
-            padding: 14px 20px;
-            font-size: 22px;
+            padding: 12px 18px;
+            font-size: 20px;
             font-weight: 500;
             display: flex;
             align-items: center;
             gap: 8px;
-            margin-bottom: 30px;
+            margin-bottom: 28px;
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
         .open-btn {
             background: #1c1c1e;
             border: none;
-            color: white;
-            font-size: 22px;
+            color: #fff;
+            font-size: 20px;
             font-weight: 600;
-            padding: 18px 80px;
-            border-radius: 14px;
+            padding: 16px 72px;
+            border-radius: 12px;
             cursor: pointer;
-            letter-spacing: 1px;
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
         }
         .open-btn:active { transform: scale(0.96); }
 
@@ -59,46 +60,48 @@
 
         .particle {
             position: absolute;
-            color: #ff69b4;
-            font-size: 10px;
-            font-weight: 600;
+            color: #ff3a7a;
+            font-size: 8px;
+            font-weight: bold;
             white-space: nowrap;
             pointer-events: none;
-            text-shadow: 0 0 6px #ff1493, 0 0 12px #ff69b4, 0 0 20px #ff1493;
-            animation: shimmer 3s ease-in-out infinite, float 5s ease-in-out infinite;
+            text-shadow: 
+                0 0 3px #ff3a7a,
+                0 0 6px #ff1493,
+                0 0 12px #ff69b4;
+            animation: glow 2s ease-in-out infinite;
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .particle.show {
             opacity: 0.9;
         }
 
-        @keyframes shimmer {
-            0%, 100% { color: #ff69b4; text-shadow: 0 0 6px #ff1493, 0 0 12px #ff69b4; }
-            33% { color: #ff1493; text-shadow: 0 0 8px #ff69b4, 0 0 16px #ff1493; }
-            66% { color: #ffb6c1; text-shadow: 0 0 6px #ff69b4, 0 0 14px #ffb6c1; }
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-6px); }
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 3px #ff3a7a, 0 0 6px #ff1493; }
+            50% { text-shadow: 0 0 5px #ff69b4, 0 0 10px #ff1493, 0 0 18px #ff3a7a; }
         }
 
         .flower-container {
             position: absolute;
-            top: 45%;
+            top: 46%;
             left: 50%;
             transform: translate(-50%, -50%);
-            width: 320px;
-            height: 320px;
+            width: 340px;
+            height: 340px;
         }
 
         .title {
             position: absolute;
-            bottom: 50px;
-            left: 0;
-            right: 0;
+            top: 30px;
+            width: 100%;
             text-align: center;
-            font-size: 22px;
+            font-size: 18px;
             color: #ff8ec7;
-            text-shadow: 0 0 12px #ff4d8d;
-            font-weight: 700;
+            text-shadow: 0 0 10px #ff4d8d;
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            font-weight: 600;
         }
     </style>
 </head>
@@ -106,14 +109,14 @@
 
     <div id="start-screen">
         <div class="bubble">
-            для тебя <span style="font-size: 28px;">🌸</span>
+            для тебя <span style="font-size: 26px;">🌸</span>
         </div>
         <button class="open-btn" id="openBtn">ОТКРЫТЬ</button>
     </div>
 
     <div id="main-screen">
+        <div class="title">для тебя:</div>
         <div class="flower-container" id="flower"></div>
-        <div class="title">Я люблю Гелю ❤️</div>
     </div>
 
     <script>
@@ -128,57 +131,61 @@
         const phrases = [
             "для тебя", "я тебя", "люблю", "геля", "я люблю",
             "для гели", "моя геля", "ты моя", "сердце", "любовь",
-            "для тебя", "я тебя люблю", "геля", "моя", "цветок"
+            "для тебя", "я тебя люблю", "геля", "моя", "цветок",
+            "для тебя", "я тебя", "геля", "люблю тебя"
         ];
 
-        const openBtn = document.getElementById('openBtn');
-        const startScreen = document.getElementById('start-screen');
-        const mainScreen = document.getElementById('main-screen');
-        const flowerContainer = document.getElementById('flower');
-
-        openBtn.addEventListener('click', () => {
-            startScreen.style.display = 'none';
-            mainScreen.style.display = 'block';
-            createFlower();
+        document.getElementById('openBtn').addEventListener('click', () => {
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('main-screen').style.display = 'block';
+            setTimeout(createFlower, 100);
         });
 
         function createFlower() {
-            const points = generateFlowerPoints(220);
-            points.forEach((p) => {
+            const container = document.getElementById('flower');
+            const points = generateFlowerPoints(420);
+            
+            points.forEach((p, index) => {
                 const el = document.createElement('div');
                 el.className = 'particle';
                 el.textContent = phrases[Math.floor(Math.random() * phrases.length)];
                 el.style.left = p.x + 'px';
                 el.style.top = p.y + 'px';
                 el.style.animationDelay = (Math.random() * 2) + 's';
-                el.style.fontSize = (8 + Math.random() * 5) + 'px';
-                el.style.opacity = 0.7 + Math.random() * 0.3;
-                flowerContainer.appendChild(el);
+                el.style.fontSize = (6 + Math.random() * 4) + 'px';
+                container.appendChild(el);
+
+                // Постепенное появление (bloom)
+                setTimeout(() => {
+                    el.classList.add('show');
+                }, index * 8);
             });
         }
 
-        // Генерация точек в форме цветка (5-8 лепестков)
         function generateFlowerPoints(count) {
             const points = [];
-            const centerX = 160;
-            const centerY = 160;
-            const petals = 6;
+            const cx = 170;
+            const cy = 170;
+            const petals = 8;
 
             for (let i = 0; i < count; i++) {
                 const petal = Math.floor(Math.random() * petals);
-                const angle = (petal / petals) * Math.PI * 2 + (Math.random() - 0.5) * 0.8;
-                const r = 40 + Math.random() * 90; // радиус лепестка
-                const x = centerX + Math.cos(angle) * r * (0.6 + Math.random() * 0.5);
-                const y = centerY + Math.sin(angle) * r * (0.7 + Math.random() * 0.4);
+                const baseAngle = (petal / petals) * Math.PI * 2;
+                const angle = baseAngle + (Math.random() - 0.5) * 0.7;
+                
+                // Форма лепестка (более длинный к краю)
+                const r = 30 + Math.pow(Math.random(), 0.6) * 120;
+                const x = cx + Math.cos(angle) * r * (0.85 + Math.random() * 0.3);
+                const y = cy + Math.sin(angle) * r * (0.9 + Math.random() * 0.25);
 
-                // немного точек в центре
-                if (Math.random() < 0.15) {
+                points.push({ x, y });
+
+                // Центр цветка
+                if (Math.random() < 0.12) {
                     points.push({
-                        x: centerX + (Math.random() - 0.5) * 40,
-                        y: centerY + (Math.random() - 0.5) * 40
+                        x: cx + (Math.random() - 0.5) * 50,
+                        y: cy + (Math.random() - 0.5) * 50
                     });
-                } else {
-                    points.push({ x, y });
                 }
             }
             return points;
