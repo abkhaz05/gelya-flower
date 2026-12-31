@@ -15,7 +15,6 @@
             color: #fff;
         }
 
-        /* Стартовый экран */
         #start-screen {
             height: 100vh;
             display: flex;
@@ -35,7 +34,6 @@
             align-items: center;
             gap: 8px;
             margin-bottom: 30px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
         }
 
         .open-btn {
@@ -48,11 +46,9 @@
             border-radius: 14px;
             cursor: pointer;
             letter-spacing: 1px;
-            transition: transform 0.1s;
         }
         .open-btn:active { transform: scale(0.96); }
 
-        /* Основной экран с сердцем */
         #main-screen {
             display: none;
             height: 100vh;
@@ -63,46 +59,51 @@
 
         .particle {
             position: absolute;
-            color: #ff4d8d;
-            font-size: 11px;
-            font-weight: 500;
+            color: #ff69b4;
+            font-size: 10px;
+            font-weight: 600;
             white-space: nowrap;
             pointer-events: none;
-            text-shadow: 0 0 8px #ff4d8d, 0 0 15px #ff1493;
-            animation: float 6s ease-in-out infinite;
-            opacity: 0.85;
+            text-shadow: 0 0 6px #ff1493, 0 0 12px #ff69b4, 0 0 20px #ff1493;
+            animation: shimmer 3s ease-in-out infinite, float 5s ease-in-out infinite;
+            opacity: 0.9;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { color: #ff69b4; text-shadow: 0 0 6px #ff1493, 0 0 12px #ff69b4; }
+            33% { color: #ff1493; text-shadow: 0 0 8px #ff69b4, 0 0 16px #ff1493; }
+            66% { color: #ffb6c1; text-shadow: 0 0 6px #ff69b4, 0 0 14px #ffb6c1; }
         }
 
         @keyframes float {
-            0%, 100% { transform: translateY(0px) scale(1); opacity: 0.7; }
-            50% { transform: translateY(-8px) scale(1.05); opacity: 1; }
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
         }
 
-        .heart-container {
+        .flower-container {
             position: absolute;
-            top: 50%;
+            top: 45%;
             left: 50%;
             transform: translate(-50%, -50%);
-            width: 280px;
-            height: 250px;
+            width: 320px;
+            height: 320px;
         }
 
         .title {
             position: absolute;
-            bottom: 40px;
+            bottom: 50px;
             left: 0;
             right: 0;
             text-align: center;
-            font-size: 20px;
+            font-size: 22px;
             color: #ff8ec7;
-            text-shadow: 0 0 10px #ff4d8d;
-            font-weight: 600;
+            text-shadow: 0 0 12px #ff4d8d;
+            font-weight: 700;
         }
     </style>
 </head>
 <body>
 
-    <!-- Стартовый экран -->
     <div id="start-screen">
         <div class="bubble">
             для тебя <span style="font-size: 28px;">🌸</span>
@@ -110,14 +111,12 @@
         <button class="open-btn" id="openBtn">ОТКРЫТЬ</button>
     </div>
 
-    <!-- Основной экран -->
     <div id="main-screen">
-        <div class="heart-container" id="heart"></div>
+        <div class="flower-container" id="flower"></div>
         <div class="title">Я люблю Гелю ❤️</div>
     </div>
 
     <script>
-        // Telegram Mini App
         if (window.Telegram && window.Telegram.WebApp) {
             const tg = window.Telegram.WebApp;
             tg.ready();
@@ -128,49 +127,59 @@
 
         const phrases = [
             "для тебя", "я тебя", "люблю", "геля", "я люблю",
-            "для гели", "моя", "ты", "сердце", "любовь",
-            "для тебя", "я тебя люблю", "геля", "моя геля"
+            "для гели", "моя геля", "ты моя", "сердце", "любовь",
+            "для тебя", "я тебя люблю", "геля", "моя", "цветок"
         ];
 
         const openBtn = document.getElementById('openBtn');
         const startScreen = document.getElementById('start-screen');
         const mainScreen = document.getElementById('main-screen');
-        const heartContainer = document.getElementById('heart');
+        const flowerContainer = document.getElementById('flower');
 
         openBtn.addEventListener('click', () => {
             startScreen.style.display = 'none';
             mainScreen.style.display = 'block';
-            createHeart();
+            createFlower();
         });
 
-        function createHeart() {
-            const points = generateHeartPoints(180); // количество частиц
-            points.forEach((p, i) => {
+        function createFlower() {
+            const points = generateFlowerPoints(220);
+            points.forEach((p) => {
                 const el = document.createElement('div');
                 el.className = 'particle';
                 el.textContent = phrases[Math.floor(Math.random() * phrases.length)];
                 el.style.left = p.x + 'px';
                 el.style.top = p.y + 'px';
-                el.style.animationDelay = (Math.random() * 3) + 's';
-                el.style.fontSize = (9 + Math.random() * 4) + 'px';
-                el.style.opacity = 0.6 + Math.random() * 0.4;
-                heartContainer.appendChild(el);
+                el.style.animationDelay = (Math.random() * 2) + 's';
+                el.style.fontSize = (8 + Math.random() * 5) + 'px';
+                el.style.opacity = 0.7 + Math.random() * 0.3;
+                flowerContainer.appendChild(el);
             });
         }
 
-        // Генерация точек в форме сердца
-        function generateHeartPoints(count) {
+        // Генерация точек в форме цветка (5-8 лепестков)
+        function generateFlowerPoints(count) {
             const points = [];
-            const centerX = 140;
-            const centerY = 100;
+            const centerX = 160;
+            const centerY = 160;
+            const petals = 6;
+
             for (let i = 0; i < count; i++) {
-                const t = Math.random() * Math.PI * 2;
-                const x = 16 * Math.pow(Math.sin(t), 3);
-                const y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
-                points.push({
-                    x: centerX + x * 7 + (Math.random() - 0.5) * 12,
-                    y: centerY + y * 7 + (Math.random() - 0.5) * 12
-                });
+                const petal = Math.floor(Math.random() * petals);
+                const angle = (petal / petals) * Math.PI * 2 + (Math.random() - 0.5) * 0.8;
+                const r = 40 + Math.random() * 90; // радиус лепестка
+                const x = centerX + Math.cos(angle) * r * (0.6 + Math.random() * 0.5);
+                const y = centerY + Math.sin(angle) * r * (0.7 + Math.random() * 0.4);
+
+                // немного точек в центре
+                if (Math.random() < 0.15) {
+                    points.push({
+                        x: centerX + (Math.random() - 0.5) * 40,
+                        y: centerY + (Math.random() - 0.5) * 40
+                    });
+                } else {
+                    points.push({ x, y });
+                }
             }
             return points;
         }
